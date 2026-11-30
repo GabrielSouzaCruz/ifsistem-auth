@@ -267,6 +267,27 @@ class FluxoOidcTest {
     }
 
     @Test
+    void clienteAtendimentoRegistradoECorsLiberaVercelNoTokenENaApi() throws Exception {
+        var atendimento = props.clientes().stream().filter(c -> c.clientId().equals("atendimento"))
+                .findFirst().orElseThrow();
+        assertThat(atendimento.redirectUris()).containsExactlyInAnyOrder(
+                "https://atendimentoalunofrontend.vercel.app/callback.html", "http://localhost:5173/callback.html");
+        assertThat(atendimento.postLogoutRedirectUris()).containsExactlyInAnyOrder(
+                "https://atendimentoalunofrontend.vercel.app/", "http://localhost:5173/");
+        String vercel = "https://atendimentoalunofrontend.vercel.app";
+        for (String[] caminhoMetodo : new String[][]{{"/oauth2/token", "POST"}, {"/usuarios", "GET"}})
+            mvc.perform(options(caminhoMetodo[0]).header("Origin", vercel)
+                            .header("Access-Control-Request-Method", caminhoMetodo[1]))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin", vercel));
+        // localhost:5173 e compartilhado com o chaves: continua aceito, com um unico valor no cabecalho
+        mvc.perform(options("/oauth2/token").header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+    }
+
+    @Test
     void ssoSegundaAutorizacaoNaMesmaSessaoNaoPedeSenha()throws Exception {
         MockHttpSession sessao = new MockHttpSession();
         Apoio.tokens(mvc, sessao, Apoio.criar(usuarios, Perfil.ALUNO).getCpf());
