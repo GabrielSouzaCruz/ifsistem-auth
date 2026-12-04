@@ -14,7 +14,7 @@ class OpenApiConfig {
     @Bean
     OpenAPI openApi() {
         return new OpenAPI()
-                .info(new Info().title("IFSISTEM Auth — API de usuários")
+                .info(new Info().title("IF Conect Auth — API de usuários")
                         .version("1")
                         .description("Gestão de usuários (/usuarios, perfis SERVIDOR e ADMINISTRADOR) e troca da própria "
                                 + "senha (/me/senha). Use o access token do próprio usuário, obtido pelo ifsistem-sso.js."))

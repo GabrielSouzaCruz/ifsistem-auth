@@ -215,7 +215,7 @@ async function carregar() {
 
 function montarTela() {
     app.innerHTML = `
-        ${hero('Usuários', 'Cadastre professores e servidores e cuide dos acessos ao IFSISTEM.')}
+        ${hero('Usuários', 'Cadastre professores e servidores e cuide dos acessos ao IF Conect.')}
         <section class="card">
             <div class="card-cab">
                 <div>
