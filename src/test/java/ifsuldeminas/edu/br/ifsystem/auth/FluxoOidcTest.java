@@ -304,6 +304,22 @@ class FluxoOidcTest {
     }
 
     @Test
+    void clienteBibliotecaRegistradoECorsLiberaVercelNoTokenENaApi() throws Exception {
+        var biblioteca = props.clientes().stream().filter(c -> c.clientId().equals("biblioteca"))
+                .findFirst().orElseThrow();
+        assertThat(biblioteca.redirectUris()).containsExactlyInAnyOrder(
+                "https://bibliote-frontend-6lz1.vercel.app/callback.html", "http://localhost:5173/callback.html");
+        assertThat(biblioteca.postLogoutRedirectUris()).containsExactlyInAnyOrder(
+                "https://bibliote-frontend-6lz1.vercel.app/", "http://localhost:5173/");
+        String vercel = "https://bibliote-frontend-6lz1.vercel.app";
+        for (String[] caminhoMetodo : new String[][]{{"/oauth2/token", "POST"}, {"/usuarios", "GET"}, {"/me/senha", "PUT"}})
+            mvc.perform(options(caminhoMetodo[0]).header("Origin", vercel)
+                            .header("Access-Control-Request-Method", caminhoMetodo[1]))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin", vercel));
+    }
+
+    @Test
     void ssoSegundaAutorizacaoNaMesmaSessaoNaoPedeSenha()throws Exception {
         MockHttpSession sessao = new MockHttpSession();
         Apoio.tokens(mvc, sessao, Apoio.criar(usuarios, Perfil.ALUNO).getCpf());
